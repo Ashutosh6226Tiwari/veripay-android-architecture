@@ -1,0 +1,196 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "VeriPay-AI Verification & Scam Shield Lifecycle",
+    "locale": "en",
+    "output": ".archify/lifecycle-veripay-shield-20261210-011500/lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Ashutosh6226Tiwari/veripay-ai.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "7c14e91207caa0d67249020441c8556818f0bc30"
+    }
+  },
+  "mainPath": [
+    "idle",
+    "local_screening",
+    "evaluating",
+    "verified_safe",
+    "audited_spoken"
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "type": "start",
+      "label": "Captured",
+      "sublabel": "Receipt / SMS / UPI",
+      "tag": "entry",
+      "step": "01",
+      "sources": [
+        { "path": "app/src/main/java/com/example/MainActivity.kt", "line": 374, "end_line": 426, "label": "screen-inputs" }
+      ]
+    },
+    {
+      "id": "local_screening",
+      "type": "active",
+      "label": "Screening",
+      "sublabel": "DLT / Context / UTR",
+      "tag": "on-device",
+      "step": "02",
+      "sources": [
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 35, "end_line": 111, "label": "local-parsers" },
+        { "path": "app/src/main/java/com/example/service/DeviceContextHelper.kt", "line": 24, "end_line": 61, "label": "device-telemetry" }
+      ]
+    },
+    {
+      "id": "evaluating",
+      "type": "decision",
+      "label": "Evaluating",
+      "sublabel": "AI or Risk Score",
+      "tag": "branch",
+      "step": "03",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 257, "end_line": 315, "label": "screenshot-gate" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 376, "end_line": 405, "label": "sms-gate" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 455, "end_line": 478, "label": "context-gate" }
+      ]
+    },
+    {
+      "id": "verified_safe",
+      "type": "success",
+      "label": "Safe",
+      "sublabel": "UTR match / < 35",
+      "tag": "LOW",
+      "step": "04",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 278, "end_line": 287, "label": "verified-payment" },
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 154, "end_line": 159, "label": "risk-thresholds" }
+      ]
+    },
+    {
+      "id": "audited_spoken",
+      "type": "success",
+      "label": "Resolved",
+      "sublabel": "TTS + risk_events",
+      "tag": "complete",
+      "step": "05",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 317, "end_line": 343, "label": "audit-and-tts" },
+        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 42, "end_line": 58, "label": "speak-alert" }
+      ]
+    },
+    {
+      "id": "cloud_fallback",
+      "type": "external",
+      "label": "Fallback",
+      "sublabel": "3.5-flash-lite",
+      "tag": "25s / 35s",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 193, "end_line": 212, "label": "fallback-retry" }
+      ]
+    },
+    {
+      "id": "network_error",
+      "type": "waiting",
+      "label": "Error",
+      "sublabel": "Timeout / offline",
+      "tag": "retryable",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 344, "end_line": 362, "label": "scan-error" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 434, "end_line": 451, "label": "sms-error" }
+      ]
+    },
+    {
+      "id": "caution_alert",
+      "type": "waiting",
+      "label": "Caution",
+      "sublabel": "Score 35-69",
+      "tag": "MEDIUM",
+      "sources": [
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 155, "end_line": 182, "label": "medium-warning" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 519, "end_line": 524, "label": "speak-caution" }
+      ]
+    },
+    {
+      "id": "critical_threat",
+      "type": "failure",
+      "label": "Critical",
+      "sublabel": "Fake / Scam / >=70",
+      "tag": "CRITICAL",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 288, "end_line": 300, "label": "fake-screenshot" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 408, "end_line": 433, "label": "scam-sms" }
+      ]
+    },
+    {
+      "id": "emergency_overlay",
+      "type": "failure",
+      "label": "Overlay",
+      "sublabel": "Pulsing alert",
+      "tag": "blocking",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/components/EmergencyRiskOverlay.kt", "line": 60, "end_line": 156, "label": "overlay-ui" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 500, "end_line": 518, "label": "trigger-overlay" }
+      ]
+    },
+    {
+      "id": "vpa_blocked",
+      "type": "neutral",
+      "label": "Blocked",
+      "sublabel": "Saved scam_vpas",
+      "tag": "terminal",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 533, "end_line": 544, "label": "block-vpa" },
+        { "path": "app/src/main/java/com/example/data/local/VeriPayRepository.kt", "line": 102, "end_line": 120, "label": "upsert-scam-vpa" }
+      ]
+    }
+  ],
+  "transitions": [
+    { "id": "t-capture-screen", "from": "idle", "to": "local_screening", "label": "screen", "variant": "emphasis" },
+    { "id": "t-screen-eval", "from": "local_screening", "to": "evaluating", "label": "check", "variant": "emphasis" },
+    { "id": "t-eval-safe", "from": "evaluating", "to": "verified_safe", "label": "safe", "variant": "emphasis" },
+    { "id": "t-safe-spoken", "from": "verified_safe", "to": "audited_spoken", "label": "speak", "variant": "emphasis" },
+    { "id": "t-eval-fallback", "from": "evaluating", "to": "cloud_fallback", "label": "timeout / 429", "variant": "dashed" },
+    { "id": "t-fallback-eval", "from": "cloud_fallback", "to": "evaluating", "label": "retry JSON", "variant": "default" },
+    { "id": "t-fallback-err", "from": "cloud_fallback", "to": "network_error", "label": "offline", "variant": "dashed" },
+    { "id": "t-err-retry", "from": "network_error", "to": "evaluating", "label": "retry", "variant": "default" },
+    { "id": "t-eval-caution", "from": "evaluating", "to": "caution_alert", "label": "35..69", "variant": "default" },
+    { "id": "t-caution-spoken", "from": "caution_alert", "to": "audited_spoken", "label": "warn", "variant": "default" },
+    { "id": "t-eval-critical", "from": "evaluating", "to": "critical_threat", "label": "scam / >=70", "variant": "security" },
+    { "id": "t-critical-overlay", "from": "critical_threat", "to": "emergency_overlay", "label": "score >=70", "variant": "security" },
+    { "id": "t-critical-spoken", "from": "critical_threat", "to": "audited_spoken", "label": "vibrate", "variant": "security" },
+    { "id": "t-overlay-block", "from": "emergency_overlay", "to": "vpa_blocked", "label": "block VPA", "variant": "security" },
+    { "id": "t-overlay-dismiss", "from": "emergency_overlay", "to": "audited_spoken", "label": "dismiss", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Happy Verification Path",
+      "items": [
+        "Input moves from capture -> local heuristics/telemetry -> verification gate -> safe verdict",
+        "Genuine receipts match Room bank_alerts by 12-digit UTR and amount within ₹0.50",
+        "VoiceAlertEngine speaks Hindi/English confirmation when autoSpeakAlerts is enabled"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Resilient Fallback & Retry",
+      "items": [
+        "Transient Gemini failures or 25s timeouts automatically switch to gemini-3.5-flash-lite (35s)",
+        "Offline or non-transient failures surface ScreenshotUiState.Error or SmsUiState.Error cleanly",
+        "Context Risk Guard evaluates offline and warns on MEDIUM scores (35-69)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Critical Threat Containment",
+      "items": [
+        "Fake screenshots and phishing SMS trigger emergency waveform vibration and TTS alerts",
+        "CRITICAL Context Risk (>=70) opens the full-screen pulsing EmergencyRiskOverlay",
+        "Users can one-tap Block & Report to persist the suspect VPA into Room scam_vpas"
+      ]
+    }
+  ]
+}

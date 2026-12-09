@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "VeriPay-AI Runtime Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-veripay-runtime-20261210-010000/architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Ashutosh6226Tiwari/veripay-ai.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "7c14e91207caa0d67249020441c8556818f0bc30"
+    }
+  },
+  "components": [
+    {
+      "id": "bank-notifications",
+      "type": "external",
+      "label": "Bank & UPI Apps",
+      "sublabel": "GPay / PhonePe / SMS",
+      "tag": "Notifications",
+      "pos": [40, 50],
+      "size": [165, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 40, "end_line": 54, "label": "package-hints" },
+        { "path": "app/src/main/AndroidManifest.xml", "line": 51, "end_line": 59, "label": "listener-service" }
+      ]
+    },
+    {
+      "id": "user-merchant",
+      "type": "external",
+      "label": "Shopkeeper / Elder",
+      "sublabel": "Camera / SMS / Voice",
+      "tag": "Hindi & EN",
+      "pos": [40, 230],
+      "size": [165, 62],
+      "sources": [
+        { "path": "app/src/main/AndroidManifest.xml", "line": 39, "end_line": 49, "label": "launcher-activity" }
+      ]
+    },
+    {
+      "id": "os-telemetry",
+      "type": "external",
+      "label": "Android OS APIs",
+      "sublabel": "Call / Packages / Speech",
+      "tag": "System",
+      "pos": [40, 410],
+      "size": [165, 62],
+      "sources": [
+        { "path": "app/src/main/AndroidManifest.xml", "line": 8, "end_line": 28, "label": "permissions-queries" }
+      ]
+    },
+    {
+      "id": "notif-listener",
+      "type": "messagebus",
+      "label": "BankNotificationListener",
+      "sublabel": "NotificationEventBus",
+      "tag": "IO Scope",
+      "pos": [325, 50],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 26, "end_line": 36, "label": "event-bus" },
+        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 57, "end_line": 124, "label": "on-notification" }
+      ]
+    },
+    {
+      "id": "compose-ui",
+      "type": "frontend",
+      "label": "MainActivity & UI",
+      "sublabel": "5 Screens + Overlays",
+      "tag": "Compose M3",
+      "pos": [325, 230],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/MainActivity.kt", "line": 89, "end_line": 110, "label": "entry-point" },
+        { "path": "app/src/main/java/com/example/MainActivity.kt", "line": 374, "end_line": 458, "label": "screens-dialogs" },
+        { "path": "app/src/main/java/com/example/ui/screens/MerchantScanScreen.kt", "line": 107, "end_line": 117, "label": "file-provider" }
+      ]
+    },
+    {
+      "id": "device-voice",
+      "type": "backend",
+      "label": "DeviceContext & Voice",
+      "sublabel": "Call / Apps + TTS / STT",
+      "tag": "On-Device",
+      "pos": [325, 410],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/DeviceContextHelper.kt", "line": 16, "end_line": 83, "label": "context-snapshot" },
+        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 20, "end_line": 175, "label": "tts-stt-vibrate" }
+      ]
+    },
+    {
+      "id": "security-parsers",
+      "type": "security",
+      "label": "SecurityParsers",
+      "sublabel": "DLT Regex & Risk Engine",
+      "tag": "0-100 Score",
+      "pos": [935, 145],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 6, "end_line": 111, "label": "dlt-utr-heuristics" },
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 120, "end_line": 200, "label": "context-risk-engine" }
+      ]
+    },
+    {
+      "id": "viewmodel",
+      "type": "backend",
+      "label": "VeriPayViewModel",
+      "sublabel": "StateFlow MVVM Hub",
+      "tag": "Coroutines",
+      "pos": [630, 230],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 56, "end_line": 156, "label": "state-bus-init" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 257, "end_line": 453, "label": "verify-flows" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 455, "end_line": 615, "label": "risk-voice-flows" }
+      ]
+    },
+    {
+      "id": "datastore-prefs",
+      "type": "database",
+      "label": "UserPreferences",
+      "sublabel": "DataStore Preferences",
+      "tag": "veripay_preferences",
+      "pos": [935, 410],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/data/local/UserPreferencesRepository.kt", "line": 15, "end_line": 59, "label": "datastore-repo" }
+      ]
+    },
+    {
+      "id": "room-db",
+      "type": "database",
+      "label": "VeriPayDatabase",
+      "sublabel": "Room SQLite (3 Tables)",
+      "tag": "veripay_ai_ledger.db",
+      "pos": [630, 50],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/data/local/VeriPayDatabase.kt", "line": 8, "end_line": 33, "label": "room-db" },
+        { "path": "app/src/main/java/com/example/data/local/Entities.kt", "line": 7, "end_line": 39, "label": "entities" },
+        { "path": "app/src/main/java/com/example/data/local/VeriPayRepository.kt", "line": 5, "end_line": 141, "label": "repository" }
+      ]
+    },
+    {
+      "id": "ai-gateway",
+      "type": "security",
+      "label": "GeminiSecurityService",
+      "sublabel": "App Check + Model Fallback",
+      "tag": "25s / 35s",
+      "pos": [935, 280],
+      "size": [175, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/ai/AppCheckSetup.kt", "line": 19, "end_line": 69, "label": "app-check" },
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 69, "end_line": 212, "label": "json-fallback" }
+      ]
+    },
+    {
+      "id": "firebase-gemini",
+      "type": "cloud",
+      "label": "Firebase AI Logic",
+      "sublabel": "gemini-4-hydrogen / 3.5-lite",
+      "tag": "Google Gemini",
+      "pos": [1235, 280],
+      "size": [185, 62],
+      "sources": [
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 28, "end_line": 31, "label": "model-names" },
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 123, "end_line": 176, "label": "firebase-ai-models" },
+        { "path": "app/build.gradle.kts", "line": 87, "end_line": 120, "label": "firebase-deps" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Android OS Sandbox (com.aistudio.veripayai.vkrmzq)",
+      "wraps": [
+        "notif-listener",
+        "compose-ui",
+        "device-voice",
+        "security-parsers",
+        "viewmodel",
+        "datastore-prefs",
+        "room-db",
+        "ai-gateway"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "notif-ingest",
+      "from": "bank-notifications",
+      "to": "notif-listener",
+      "label": "alerts"
+    },
+    {
+      "id": "user-actions",
+      "from": "user-merchant",
+      "to": "compose-ui",
+      "label": "scan / SMS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "os-signals",
+      "from": "os-telemetry",
+      "to": "device-voice",
+      "label": "call / TTS"
+    },
+    {
+      "id": "listener-parsers",
+      "from": "notif-listener",
+      "to": "security-parsers",
+      "label": "parse UTR"
+    },
+    {
+      "id": "listener-db",
+      "from": "notif-listener",
+      "to": "room-db",
+      "label": "save credit",
+      "variant": "dashed"
+    },
+    {
+      "id": "listener-bus",
+      "from": "notif-listener",
+      "to": "viewmodel",
+      "label": "EventBus",
+      "variant": "dashed"
+    },
+    {
+      "id": "ui-viewmodel",
+      "from": "compose-ui",
+      "to": "viewmodel",
+      "label": "StateFlow",
+      "variant": "emphasis"
+    },
+    {
+      "id": "device-viewmodel",
+      "from": "device-voice",
+      "to": "viewmodel",
+      "label": "context / TTS"
+    },
+    {
+      "id": "viewmodel-parsers",
+      "from": "viewmodel",
+      "to": "security-parsers",
+      "label": "risk / DLT"
+    },
+    {
+      "id": "viewmodel-prefs",
+      "from": "viewmodel",
+      "to": "datastore-prefs",
+      "label": "lang & mode"
+    },
+    {
+      "id": "viewmodel-room",
+      "from": "viewmodel",
+      "to": "room-db",
+      "label": "UTR / VPA"
+    },
+    {
+      "id": "viewmodel-ai",
+      "from": "viewmodel",
+      "to": "ai-gateway",
+      "label": "OCR / Q&A",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ai-cloud",
+      "from": "ai-gateway",
+      "to": "firebase-gemini",
+      "label": "App Check TLS",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "On-Device Shield Core",
+      "items": [
+        "BankNotificationListener captures credit alerts into Room bank_alerts offline",
+        "SecurityParsers validates TRAI DLT headers and scores Context Risk 0-100 locally",
+        "DeviceContextHelper checks TelephonyManager, AudioManager, and remote-access apps"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "UI & Voice Accessibility",
+      "items": [
+        "MainActivity hosts 5 Compose screens, VoiceAssistantDialog, and EmergencyRiskOverlay",
+        "UserPreferencesRepository persists Hindi/English, Merchant/Elderly mode, and auto-speak",
+        "VoiceAlertEngine drives Android TextToSpeech (hi-IN/en-IN), SpeechRecognizer, and vibration"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Attested Cloud AI Fallback",
+      "items": [
+        "AppCheckSetup configures Debug or reCAPTCHA attestation before any Firebase AI call",
+        "GeminiSecurityService targets gemini-4-hydrogen (25s timeout) with gemini-3.5-flash-lite fallback",
+        "Camera captures stay in app-private FileProvider cache/captures/ before <=1280px downscaling"
+      ]
+    }
+  ]
+}

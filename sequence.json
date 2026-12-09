@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "VeriPay-AI Payment Verification Sequence",
+    "locale": "en",
+    "output": ".archify/sequence-veripay-verification-20261210-010500/sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Ashutosh6226Tiwari/veripay-ai.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "7c14e91207caa0d67249020441c8556818f0bc30"
+    }
+  },
+  "participants": [
+    {
+      "id": "bank_app",
+      "type": "external",
+      "label": "Bank / UPI App",
+      "sublabel": "Notification",
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 40, "end_line": 54, "label": "package-hints" }
+      ]
+    },
+    {
+      "id": "listener",
+      "type": "messagebus",
+      "label": "BankListener",
+      "sublabel": "EventBus + IO",
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 57, "end_line": 124, "label": "ingest-alert" }
+      ]
+    },
+    {
+      "id": "room_db",
+      "type": "database",
+      "label": "Room DB",
+      "sublabel": "bank_alerts",
+      "sources": [
+        { "path": "app/src/main/java/com/example/data/local/VeriPayDao.kt", "line": 11, "end_line": 28, "label": "dao-queries" },
+        { "path": "app/src/main/java/com/example/data/local/VeriPayRepository.kt", "line": 91, "end_line": 95, "label": "ledger-repo" }
+      ]
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "MerchantScan",
+      "sublabel": "Compose UI",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/screens/MerchantScanScreen.kt", "line": 76, "end_line": 117, "label": "picker-camera" }
+      ]
+    },
+    {
+      "id": "vm",
+      "type": "backend",
+      "label": "VeriPayVM",
+      "sublabel": "StateFlow",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 134, "end_line": 156, "label": "event-bus-observer" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 257, "end_line": 344, "label": "verify-screenshot" }
+      ]
+    },
+    {
+      "id": "ai",
+      "type": "security",
+      "label": "GeminiService",
+      "sublabel": "AppCheck + JSON",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ai/AppCheckSetup.kt", "line": 19, "end_line": 69, "label": "app-check" },
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 193, "end_line": 273, "label": "ocr-fallback" }
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "cloud",
+      "label": "Gemini Cloud",
+      "sublabel": "4-hydrogen / 3.5",
+      "sources": [
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 28, "end_line": 31, "label": "model-timeouts" },
+        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 157, "end_line": 162, "label": "screenshot-models" }
+      ]
+    },
+    {
+      "id": "voice",
+      "type": "backend",
+      "label": "VoiceEngine",
+      "sublabel": "TTS + Vibrate",
+      "sources": [
+        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 42, "end_line": 86, "label": "tts-vibrate" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 144, "to": 248, "label": "1. Live Bank Alert Ingestion" },
+    { "from": 264, "to": 476, "label": "2. Screenshot Vision OCR & Fallback" },
+    { "from": 492, "to": 592, "label": "3. On-Device Ledger Cross-Check" },
+    { "from": 608, "to": 736, "label": "4. Audit & Spoken Verdict" }
+  ],
+  "messages": [
+    { "id": "credit-notif", "from": "bank_app", "to": "listener", "y": 162, "label": "credit alert", "variant": "default" },
+    { "id": "save-bank-alert", "from": "listener", "to": "room_db", "y": 194, "label": "insertBankAlert(utr)", "variant": "emphasis" },
+    { "id": "emit-event-bus", "from": "listener", "to": "vm", "y": 226, "label": "VerifiedBankCredit", "variant": "dashed" },
+    { "id": "pick-receipt", "from": "ui", "to": "vm", "y": 282, "label": "verifyScreenshotUri(uri)", "variant": "emphasis" },
+    { "id": "call-vision-ocr", "from": "vm", "to": "ai", "y": 314, "label": "analyzePaymentScreenshot", "variant": "emphasis", "note": "Downscales bitmap <=1280px" },
+    { "id": "primary-gemini", "from": "ai", "to": "gemini", "y": 366, "label": "stream JSON (primary 25s)", "variant": "security" },
+    { "id": "transient-fallback", "from": "gemini", "to": "ai", "y": 398, "label": "timeout / 429 -> fallback", "variant": "dashed" },
+    { "id": "fallback-gemini", "from": "ai", "to": "gemini", "y": 430, "label": "retry gemini-3.5-flash-lite", "variant": "security" },
+    { "id": "ocr-json-reply", "from": "gemini", "to": "ai", "y": 460, "label": "UTR, amount, flags JSON", "variant": "return" },
+    { "id": "extraction-return", "from": "ai", "to": "vm", "y": 510, "label": "GeminiScreenshotExtraction", "variant": "return" },
+    { "id": "query-utr", "from": "vm", "to": "room_db", "y": 542, "label": "findBankAlertByUtr(utr)", "variant": "default" },
+    { "id": "utr-match-result", "from": "room_db", "to": "vm", "y": 574, "label": "BankAlertEntity or null", "variant": "return" },
+    { "id": "log-risk-audit", "from": "vm", "to": "room_db", "y": 626, "label": "logRiskEvent(score, level)", "variant": "dashed" },
+    { "id": "emit-ui-result", "from": "vm", "to": "ui", "y": 658, "label": "ScreenshotUiState.Result", "variant": "return" },
+    { "id": "speak-and-vibrate", "from": "vm", "to": "voice", "y": 690, "label": "speak + vibrate if fake", "variant": "emphasis" },
+    { "id": "spoken-verdict", "from": "voice", "to": "ui", "y": 720, "label": "Hindi / EN TTS verdict", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "listener", "from": 156, "to": 234, "type": "messagebus" },
+    { "participant": "ui", "from": 276, "to": 728, "type": "frontend" },
+    { "participant": "vm", "from": 282, "to": 698, "type": "backend" },
+    { "participant": "ai", "from": 308, "to": 518, "type": "security" },
+    { "participant": "gemini", "from": 360, "to": 468, "type": "cloud" },
+    { "participant": "room_db", "from": 536, "to": 582, "type": "database" },
+    { "participant": "voice", "from": 684, "to": 728, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Real-Time Ledger Ground Truth",
+      "items": [
+        "BankNotificationListener parses bank credits offline into Room bank_alerts",
+        "VeriPayViewModel cross-checks extracted 12-digit UTR and amount within ₹0.50",
+        "Tampering flags from Gemini fail verification even if a UTR matches"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "App Check & Resilient Fallback",
+      "items": [
+        "configureAppCheck runs in MainActivity before any Firebase AI request",
+        "runWithFallback retries on gemini-3.5-flash-lite (35s) after 25s timeout or 429/503",
+        "Non-transient 400/401/403 or App Check errors surface directly without retry"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Bilingual User Feedback",
+      "items": [
+        "Verified credits and receipt verdicts speak aloud via VoiceAlertEngine (hi-IN/en-IN)",
+        "Unverified or doctored screenshots trigger emergency waveform vibration",
+        "Every scan outcome records a latency-stamped row in Room risk_events"
+      ]
+    }
+  ]
+}
