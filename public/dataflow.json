@@ -2,22 +2,22 @@
   "schema_version": 1,
   "diagram_type": "dataflow",
   "meta": {
-    "title": "VeriPay-AI Trust Boundary & Data Flow",
+    "title": "VeriPay-AI Hybrid Trust Boundary & Data Flow",
     "locale": "en",
-    "output": ".archify/dataflow-veripay-trust-20261210-011000/dataflow.html",
+    "output": ".archify/dataflow-veripay-trust-20261210-231500/dataflow.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/Ashutosh6226Tiwari/veripay-ai.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "7c14e91207caa0d67249020441c8556818f0bc30"
+      "revision": "b9e76953f2de132b5eb253d3750faa26488ef382"
     }
   },
   "stages": [
     { "label": "Capture" },
-    { "label": "Sanitize & Gate" },
-    { "label": "Store & Cloud AI" },
-    { "label": "Verify & Score" },
+    { "label": "Local ML & Gate" },
+    { "label": "Store & Boost" },
+    { "label": "Merge & Score" },
     { "label": "Alert & Audit" }
   ],
   "nodes": [
@@ -27,20 +27,19 @@
       "label": "Voice Query",
       "sublabel": "SpeechRecognizer / text",
       "stage": 0,
-      "row": 1,
+      "row": 0,
       "tag": "hi-IN / en-IN",
       "sources": [
-        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 88, "end_line": 154, "label": "speech-recognizer" },
-        { "path": "app/src/main/java/com/example/ui/components/VoiceAssistantSheet.kt", "line": 162, "end_line": 250, "label": "voice-input" }
+        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 88, "end_line": 154, "label": "speech-recognizer" }
       ]
     },
     {
       "id": "receipt_sms",
       "type": "frontend",
       "label": "Receipt & SMS",
-      "sublabel": "FileProvider / pasted SMS",
+      "sublabel": "FileProvider / SMS input",
       "stage": 0,
-      "row": 2,
+      "row": 1,
       "tag": "User Input",
       "sources": [
         { "path": "app/src/main/java/com/example/ui/screens/MerchantScanScreen.kt", "line": 90, "end_line": 117, "label": "photo-camera" },
@@ -72,17 +71,17 @@
       ]
     },
     {
-      "id": "media_prep",
+      "id": "local_ml_ocr",
       "type": "security",
-      "label": "Local Prep & Gate",
-      "sublabel": "<=1280px / DLT / AppCheck",
+      "label": "On-Device ML & OCR",
+      "sublabel": "ML Kit + TF-IDF + DLT",
       "stage": 1,
       "row": 1,
-      "tag": "Pre-Cloud",
+      "tag": "Offline-First",
       "sources": [
-        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 214, "end_line": 221, "label": "downscale-vision" },
-        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 72, "end_line": 111, "label": "dlt-heuristics" },
-        { "path": "app/src/main/java/com/example/ai/AppCheckSetup.kt", "line": 19, "end_line": 69, "label": "app-check" }
+        { "path": "app/src/main/java/com/example/ml/OnDeviceOcrEngine.kt", "line": 24, "end_line": 43, "label": "mlkit-ocr" },
+        { "path": "app/src/main/java/com/example/ml/SmishingClassifier.kt", "line": 42, "end_line": 92, "label": "tfidf-classifier" },
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 72, "end_line": 111, "label": "dlt-heuristics" }
       ]
     },
     {
@@ -94,46 +93,44 @@
       "row": 3,
       "tag": "On-Device",
       "sources": [
-        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 35, "end_line": 62, "label": "utr-amount-filter" },
-        { "path": "app/src/main/java/com/example/service/BankNotificationListener.kt", "line": 88, "end_line": 108, "label": "credit-ingest" }
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 35, "end_line": 62, "label": "utr-amount-filter" }
       ]
     },
     {
       "id": "telemetry_pkg",
       "type": "security",
       "label": "Context Snapshot",
-      "sublabel": "Call + remote-app booleans",
+      "sublabel": "Call + remote-app flags",
       "stage": 1,
       "row": 4,
       "tag": "Device-Only",
       "sources": [
-        { "path": "app/src/main/java/com/example/domain/AppModels.kt", "line": 27, "end_line": 42, "label": "context-snapshot" },
-        { "path": "app/src/main/java/com/example/service/DeviceContextHelper.kt", "line": 53, "end_line": 60, "label": "snapshot-build" }
+        { "path": "app/src/main/java/com/example/domain/AppModels.kt", "line": 64, "end_line": 79, "label": "context-snapshot" }
       ]
     },
     {
       "id": "prefs_store",
       "type": "database",
       "label": "DataStore Prefs",
-      "sublabel": "veripay_preferences",
+      "sublabel": "Lang / Mode / Engine",
       "stage": 2,
       "row": 0,
-      "tag": "Lang & Mode",
+      "tag": "veripay_preferences",
       "sources": [
-        { "path": "app/src/main/java/com/example/data/local/UserPreferencesRepository.kt", "line": 15, "end_line": 48, "label": "prefs-store" }
+        { "path": "app/src/main/java/com/example/data/local/UserPreferencesRepository.kt", "line": 20, "end_line": 68, "label": "prefs-store" }
       ]
     },
     {
-      "id": "gemini_cloud",
+      "id": "cloud_or_lan",
       "type": "cloud",
-      "label": "Google Gemini API",
-      "sublabel": "4-hydrogen / 3.5-flash-lite",
+      "label": "Gemini / FastAPI",
+      "sublabel": "AppCheck AI or LAN Server",
       "stage": 2,
-      "row": 1,
-      "tag": "Firebase AI",
+      "row": 2,
+      "tag": "Optional Boost",
       "sources": [
         { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 123, "end_line": 212, "label": "gemini-models" },
-        { "path": "app/src/main/java/com/example/ai/GeminiSecurityService.kt", "line": 223, "end_line": 354, "label": "cloud-prompts" }
+        { "path": "app/src/main/java/com/example/network/FastApiSecurityClient.kt", "line": 89, "end_line": 173, "label": "fastapi-rest" }
       ]
     },
     {
@@ -150,16 +147,16 @@
       ]
     },
     {
-      "id": "sms_voice_eval",
-      "type": "backend",
-      "label": "SMS & Voice Merge",
-      "sublabel": "AI + local score >= 0.70",
+      "id": "hybrid_merger",
+      "type": "security",
+      "label": "Safety Merge",
+      "sublabel": "SAFE / POSSIBLE / SCAM",
       "stage": 3,
       "row": 1,
-      "tag": "Bilingual",
+      "tag": "Non-Suppress",
       "sources": [
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 382, "end_line": 414, "label": "sms-merge" },
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 583, "end_line": 599, "label": "voice-answer" }
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 649, "end_line": 723, "label": "non-suppression-merge" },
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 812, "end_line": 845, "label": "hard-rule-override" }
       ]
     },
     {
@@ -171,7 +168,7 @@
       "row": 2,
       "tag": "On-Device",
       "sources": [
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 267, "end_line": 301, "label": "utr-cross-match" }
+        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 458, "end_line": 512, "label": "utr-cross-match" }
       ]
     },
     {
@@ -183,21 +180,19 @@
       "row": 3,
       "tag": "100% Local",
       "sources": [
-        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 120, "end_line": 200, "label": "risk-weights" },
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 464, "end_line": 486, "label": "risk-eval" }
+        { "path": "app/src/main/java/com/example/domain/SecurityParsers.kt", "line": 120, "end_line": 200, "label": "risk-weights" }
       ]
     },
     {
       "id": "spoken_ui",
       "type": "frontend",
       "label": "Bilingual UI & TTS",
-      "sublabel": "Cards + hi-IN / en-IN voice",
+      "sublabel": "Cards + hi-IN / en-IN",
       "stage": 4,
       "row": 1,
       "tag": "Compose + TTS",
       "sources": [
-        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 42, "end_line": 58, "label": "tts-speak" },
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 337, "end_line": 343, "label": "auto-speak" }
+        { "path": "app/src/main/java/com/example/service/VoiceAlertEngine.kt", "line": 42, "end_line": 58, "label": "tts-speak" }
       ]
     },
     {
@@ -209,25 +204,26 @@
       "row": 3,
       "tag": "CRITICAL >=70",
       "sources": [
-        { "path": "app/src/main/java/com/example/ui/components/EmergencyRiskOverlay.kt", "line": 60, "end_line": 156, "label": "critical-dialog" },
-        { "path": "app/src/main/java/com/example/ui/VeriPayViewModel.kt", "line": 500, "end_line": 544, "label": "overlay-block-vpa" }
+        { "path": "app/src/main/java/com/example/ui/components/EmergencyRiskOverlay.kt", "line": 60, "end_line": 156, "label": "critical-dialog" }
       ]
     }
   ],
   "flows": [
-    { "id": "voice-to-prep", "from": "voice_mic", "to": "media_prep", "label": "voice query", "classification": "user speech", "variant": "default" },
-    { "id": "input-to-prep", "from": "receipt_sms", "to": "media_prep", "label": "image / SMS", "classification": "user media", "variant": "emphasis" },
+    { "id": "voice-to-boost", "from": "voice_mic", "to": "cloud_or_lan", "label": "voice prompt", "classification": "speech query", "variant": "default" },
+    { "id": "input-to-ml", "from": "receipt_sms", "to": "local_ml_ocr", "label": "image / SMS", "classification": "user media", "variant": "emphasis" },
     { "id": "notif-to-parser", "from": "notif_stream", "to": "credit_parser", "label": "alert text", "classification": "OS event", "variant": "emphasis" },
     { "id": "sensor-to-snapshot", "from": "device_sensors", "to": "telemetry_pkg", "label": "call / apps", "classification": "OS telemetry", "variant": "security" },
-    { "id": "prep-to-gemini", "from": "media_prep", "to": "gemini_cloud", "label": "App Check TLS", "classification": "cloud AI", "variant": "security" },
+    { "id": "ml-to-merge", "from": "local_ml_ocr", "to": "hybrid_merger", "label": "Step 1 score", "classification": "local ML", "variant": "emphasis" },
+    { "id": "ml-to-utr", "from": "local_ml_ocr", "to": "utr_matcher", "label": "ML Kit UTR", "classification": "local OCR", "variant": "default" },
+    { "id": "ml-to-boost", "from": "local_ml_ocr", "to": "cloud_or_lan", "label": "band / boost", "classification": "gated payload", "variant": "security" },
     { "id": "parser-to-room", "from": "credit_parser", "to": "room_ledger", "label": "UTR + amount", "classification": "local SQLite", "variant": "emphasis" },
     { "id": "snapshot-to-scorer", "from": "telemetry_pkg", "to": "context_scorer", "label": "call + remote", "classification": "on-device only", "variant": "security" },
-    { "id": "prefs-to-ui", "from": "prefs_store", "to": "spoken_ui", "label": "hi-IN / en-IN", "classification": "preferences", "variant": "dashed" },
-    { "id": "gemini-to-sms", "from": "gemini_cloud", "to": "sms_voice_eval", "label": "SMS / Q&A JSON", "classification": "AI JSON", "variant": "emphasis" },
-    { "id": "gemini-to-utr", "from": "gemini_cloud", "to": "utr_matcher", "label": "OCR JSON", "classification": "AI JSON", "variant": "emphasis" },
+    { "id": "prefs-to-ui", "from": "prefs_store", "to": "spoken_ui", "label": "lang & mode", "classification": "preferences", "variant": "dashed" },
+    { "id": "boost-to-merge", "from": "cloud_or_lan", "to": "hybrid_merger", "label": "2nd opinion", "classification": "AI / LAN JSON", "variant": "security" },
+    { "id": "boost-to-utr", "from": "cloud_or_lan", "to": "utr_matcher", "label": "OCR / tamper", "classification": "AI / LAN JSON", "variant": "default" },
     { "id": "room-to-utr", "from": "room_ledger", "to": "utr_matcher", "label": "bank_alerts", "classification": "SQLite read", "variant": "default" },
     { "id": "room-to-scorer", "from": "room_ledger", "to": "context_scorer", "label": "scam_vpas", "classification": "SQLite read", "variant": "default" },
-    { "id": "sms-to-ui", "from": "sms_voice_eval", "to": "spoken_ui", "label": "bilingual text", "classification": "verdict", "variant": "emphasis" },
+    { "id": "merge-to-ui", "from": "hybrid_merger", "to": "spoken_ui", "label": "SMS / voice", "classification": "verdict", "variant": "emphasis" },
     { "id": "utr-to-ui", "from": "utr_matcher", "to": "spoken_ui", "label": "match verdict", "classification": "verdict", "variant": "emphasis" },
     { "id": "scorer-to-ui", "from": "context_scorer", "to": "spoken_ui", "label": "score < 70", "classification": "low/medium", "variant": "default" },
     { "id": "scorer-to-overlay", "from": "context_scorer", "to": "emergency_ui", "label": "score >= 70", "classification": "critical block", "variant": "security" }
@@ -235,29 +231,29 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "Strictly On-Device Custody",
+      "title": "Offline-First Local Custody",
       "items": [
+        "LOCAL_ML_ONLY mode keeps all receipts, SMS texts, ML Kit OCR, and TF-IDF scoring 100% on-device",
         "Room SQLite (veripay_ai_ledger.db) stores bank_alerts, scam_vpas, and risk_events locally",
-        "Context Risk Guard evaluates active calls, installed remote apps, and scam VPAs 100% offline",
-        "No user account, login, or custom backend server exists in VeriPay-AI"
+        "Context Risk Guard evaluates active calls, remote apps, and VPA registry offline"
       ]
     },
     {
       "dot": "rose",
-      "title": "Attested Cloud Transmission",
+      "title": "Gated Cloud & LAN Paths",
       "items": [
-        "Only downscaled screenshots (<=1280px), pasted SMS, and Voice Q&A reach Firebase AI Logic",
-        "Voice Q&A attaches a summary of 5 recent bank_alerts plus boolean call/remote-app status",
-        "AppCheckSetup enforces Debug or reCAPTCHA attestation tokens before Gemini inference"
+        "Hybrid SMS only transmits messages in [0.30, 0.70] uncertainty or when rules disagree with ML",
+        "Gemini payloads use <=1280px downscaled bitmaps protected by Firebase App Check",
+        "Optional FastAPI server mode posts to a user-configured LAN base URL (default 10.0.2.2:8000)"
       ]
     },
     {
       "dot": "amber",
-      "title": "Local Ephemeral Media",
+      "title": "Preferences & Ephemeral Media",
       "items": [
+        "DataStore Preferences persists language, shieldMode, autoSpeakAlerts, engineMode, and fastApiBaseUrl",
         "Camera captures write JPEGs into app-private cache/captures/ via FileProvider",
-        "DataStore Preferences persists language (default Hindi), shield mode, and auto-speak",
-        "Note: AndroidManifest currently keeps android:allowBackup=true for app data"
+        "Non-suppression merge preserves Step 1 scam alerts even if cloud inference disagrees"
       ]
     }
   ]
